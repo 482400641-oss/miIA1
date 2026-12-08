@@ -1,0 +1,193 @@
+"# PROYECTO: SISTEMA INTELIGENTE DE DETECCIÓN DE INTRUSIONES EN RED (NIDS-IA)
+Programa educativo: Tecnología de la Información e Innovación
+Cuatrimestre: Cuarto
+Institución: Universidad Tecnológica del Estado de Zacatecas"
+
+"## 1. PRESENTACIÓN"
+
+"El presente proyecto consiste en el desarrollo de un **Sistema Inteligente de Detección de Intrusiones en Red (NIDS)** impulsado por Inteligencia Artificial (Machine Learning / Deep Learning). Esta solución de ciberseguridad está orientada al monitoreo, análisis de tráfico en tiempo real, alerta temprana y gestión de incidentes para proteger redes locales, servidores y servicios críticos frente a amenazas cibernéticas."
+
+"A diferencia de los sistemas tradicionales basados únicamente en firmas estáticas (que solo detectan ataques conocidos), este sistema inteligente analiza el comportamiento y las características de los flujos de red para identificar tanto ataques conocidos como anomalías o amenazas de día cero. La arquitectura integra la captura de paquetes de red, el preprocesamiento de datos, la inferencia mediante un modelo de Inteligencia Artificial entrenado y un panel de monitoreo y alertas para el administrador de red."
+
+"Asimismo, el diseño del sistema integra desde sus primeras etapas controles de ciberseguridad basados en estándares internacionales (OWASP / NIST), garantizando la integridad de las bitácoras, la protección de credenciales y el manejo adecuado de privilegios en el entorno de red."
+
+"## 2. PROPÓSITO GENERAL"
+
+"Desarrollar un Sistema Inteligente de Detección de Intrusiones en Red (NIDS-IA) funcional, preciso y seguro, capaz de capturar y analizar tráfico de red en tiempo real mediante modelos de Inteligencia Artificial, clasificar amenazas y generar alertas tempranas aplicando principios de arquitectura de software, persistencia de datos y pruebas en laboratorio."
+
+"## 3. COMPETENCIA DEL PROYECTO"
+
+"Diseñar, entrenar, programar y evaluar un Sistema Inteligente de Detección de Intrusiones en Red, integrando captura de tráfico, extracción de características, modelos de Inteligencia Artificial, almacenamiento de registros, visualización de alertas y prácticas sólidas de seguridad informática."
+
+"## 4. ALCANCE Y CAPACIDADES DEL SISTEMA"
+
+"Al finalizar el desarrollo, el sistema será capaz de:"
+
+"- Autenticar de forma segura al administrador de red mediante validación de credenciales cifradas.
+- Capturar paquetes y flujos de red en tiempo real desde las interfaces físicas o virtuales del equipo/servidor (ej. mediante librerías como Scapy, libpcap/Npcap o Zeek).
+- Extraer y normalizar características clave del tráfico (duración, protocolos, puertos, tamaño de paquetes, flags TCP y tasa de transferencia) para alimentar el modelo de IA.
+- Clasificar el tráfico en tiempo real como 'Tráfico Normal' o 'Intrusión' (DDoS, Escaneo de puertos, Fuerza bruta, Inyección SQL, Botnets, entre otros).
+- Visualizar un panel de control (Dashboard) con métricas en tiempo real, gráficas de tráfico y nivel de amenaza actual.
+- Generar alertas tempranas y registrar todos los eventos de seguridad en una base de datos (SQLite / PostgreSQL).
+- Permitir al administrador gestionar incidentes (marcar como falso positivo, resuelto o generar reglas de bloqueo para firewall)."
+
+"# 5. FASES Y MÓDULOS DE DESARROLLO"
+
+"# FASE I. ANÁLISIS, FUNDAMENTOS Y REQUERIMIENTOS DEL NIDS-IA"
+
+"## Objetivo:
+Definir la problemática de seguridad en redes, los tipos de ataques a detectar, los usuarios objetivo y los requerimientos funcionales y no funcionales del sistema."
+
+"## Requerimientos Funcionales (RF):
+- RF01: El sistema debe permitir el inicio de sesión del administrador de red con validación de credenciales.
+- RF02: El sistema debe permitir seleccionar la interfaz de red (Ethernet/Wi-Fi) a monitorear o cargar archivos de captura (`.pcap`) para análisis.
+- RF03: El motor de IA debe analizar el tráfico en tiempo real y clasificarlo según su nivel de riesgo.
+- RF04: El panel debe mostrar una bitácora en vivo con las intrusiones detectadas (IP origen, IP destino, puerto, protocolo, tipo de ataque y porcentaje de confianza de la IA).
+- RF05: El administrador podrá exportar reportes de incidentes y actualizar el estado de cada alerta ('Pendiente', 'Falso Positivo', 'Bloqueada').
+- RF06: El sistema debe almacenar de forma persistente todas las bitácoras de intrusiones para auditoría forense."
+
+"## Requerimientos No Funcionales (RNF):
+- RNF01 (Rendimiento): La captura de paquetes y la inferencia del modelo de IA deben ejecutarse de manera concurrente/asíncrona para evitar pérdida de paquetes o bloqueos en el monitoreo.
+- RNF02 (Precisión): El modelo de Inteligencia Artificial debe alcanzar métricas óptimas de precisión (Accuracy, Precision, Recall y F1-Score) minimizando falsos positivos.
+- RNF03 (Seguridad): Las contraseñas de acceso deben almacenarse mediante algoritmos de hash seguros (ej. bcrypt / SHA-256).
+- RNF04 (Disponibilidad): El sistema debe manejar excepciones de red o saturación de tráfico sin detener abruptamente el servicio de monitoreo."
+
+"## Entregable de Fase:
+Documento de requerimientos del NIDS-IA, selección del dataset de entrenamiento (ej. CIC-IDS2017, NSL-KDD o UNSW-NB15) y arquitectura base."
+
+"# FASE II. MODELADO DE DATOS Y MOTOR DE INTELIGENCIA ARTIFICIAL"
+
+"## Objetivo:
+Entrenar el modelo de Machine Learning / Deep Learning y estructurar la lógica de extracción de características y clasificación de tráfico."
+
+"## Entidades Principales:
+- Administrador: id, usuario, hashPassword, rol.
+- FlujoRed: ipOrigen, ipDestino, puertoOrigen, puertoDestino, protocolo, duracion, totalPaquetes, totalBytes, timestamp.
+- AlertaIntrusion: id, ipOrigen, ipDestino, puertoDestino, tipoAtaque, nivelSeveridad, confianzaIA, timestamp, estado."
+
+"## Ejemplo conceptual de lógica de clasificación (Python):
+
+class AlertaIntrusion:
+    def __init__(self, id_alerta, ip_origen, tipo_ataque, confianza_ia):
+        self.id_alerta = id_alerta
+        self.ip_origen = ip_origen
+        self.tipo_ataque = tipo_ataque
+        self.confianza_ia = confianza_ia
+        self.severidad = self.calcular_severidad()
+
+    def calcular_severidad(self):
+        if self.confianza_ia >= 0.85 or self.tipo_ataque in ['DDoS', 'Fuerza Bruta']:
+            return 'CRÍTICA'
+        elif self.confianza_ia >= 0.60:
+            return 'MEDIA'
+        return 'BAJA'"
+
+"## Entregable de Fase:
+Modelo de Inteligencia Artificial entrenado y serializado (ej. `.pkl`, `.joblib` o `.h5`) junto con el script de extracción de características."
+
+"# FASE III. INTERFAZ DE MONITOREO Y VISUALIZACIÓN DE ALERTAS"
+
+"## Objetivo:
+Construir una interfaz clara, intuitiva y funcional para que el administrador visualice el estado de la red y gestione las amenazas detectadas."
+
+"## Módulos de la Interfaz:
+1. Acceso / Login: Autenticación segura del administrador de red.
+2. Dashboard Principal: Indicadores en tiempo real (paquetes analizados, porcentaje de tráfico normal vs. malicioso, nivel de alerta global) y gráficas de actividad.
+3. Monitor de Alertas en Vivo: Tabla dinámica con filtros por severidad (Todas, Críticas, Medias, Bajas) y búsqueda por dirección IP.
+4. Detalle del Incidente: Desglose técnico del flujo sospechoso con opciones de respuesta (Marcar Falso Positivo / Exportar Evidencia / Generar Regla de Bloqueo).
+5. Configuración del Sensor: Selección de interfaz de red, umbral de sensibilidad del modelo de IA y respaldo de registros."
+
+"## Manejo de Estados del Sistema:
+- Estado Inactivo: Sensor en espera listo para iniciar el monitoreo.
+- Estado Monitoreando: Captura e inferencia activas con actualización en tiempo real.
+- Estado Red Segura: Sin intrusiones detectadas en el periodo actual.
+- Estado Error: Alerta clara si ocurre un fallo en la interfaz de red o falta de permisos de captura."
+
+"## Entregable de Fase:
+Interfaz de monitoreo funcional conectada al flujo de datos del sistema."
+
+"# FASE IV. PERSISTENCIA DE REGISTROS E INTEGRACIÓN DEL MOTOR IA"
+
+"## Objetivo:
+Implementar el almacenamiento estructurado de los eventos de seguridad y la tubería (pipeline) de comunicación entre el capturador de red y el modelo de IA."
+
+"## Flujo de Operación (Pipeline):
+1. Capturar los paquetes que circulan por la interfaz de red seleccionada.
+2. Agrupar paquetes en flujos y extraer el vector de características numéricas.
+3. Enviar el vector al modelo de Inteligencia Artificial cargado en memoria.
+4. Obtener la predicción (clase de tráfico) y el porcentaje de probabilidad.
+5. Si se detecta una intrusión, guardar el registro en la base de datos (SQLite / PostgreSQL) mediante operaciones CRUD.
+6. Notificar inmediatamente al panel de monitoreo para alertar al administrador."
+
+"## Ejemplo de estructura de registro de alerta (JSON):
+
+{
+  'id': 1042,
+  'ip_origen': '192.168.1.45',
+  'ip_destino': '10.0.2.15',
+  'puerto_destino': 443,
+  'protocolo': 'TCP',
+  'tipo_ataque': 'Escaneo de Puertos',
+  'confianza_ia': 0.94,
+  'timestamp': '2026-12-01T15:10:00Z',
+  'estado': 'Pendiente'
+}"
+
+"## Entregable de Fase:
+Sistema integrado con base de datos funcional para bitácoras históricas, exportación en JSON/CSV e inferencia en tiempo real."
+
+"# FASE V. ARQUITECTURA, CIBERSEGURIDAD Y CALIDAD"
+
+"## Objetivo:
+Garantizar que el NIDS-IA sea robusto, seguro ante intentos de evasión o manipulación, y mantenga una arquitectura limpia y escalable."
+
+"## Arquitectura del Sistema:
+- Separación en módulos: Módulo de Captura (Sniffer), Módulo de Preprocesamiento y ML (Motor IA), Módulo de Persistencia (Base de Datos) y Módulo de Presentación (Dashboard).
+- Procesamiento concurrente: Uso de colas (Queues) e hilos separados para que el análisis de IA no retrase la captura de paquetes."
+
+"## Controles de Seguridad:
+- Principio de Privilegios Mínimos: Restricción de permisos únicamente a los procesos que requieren acceso a la tarjeta de red.
+- Protección de Credenciales: Almacenamiento con hash y sal (salt) de las contraseñas de administradores.
+- Integridad de Bitácoras: Protección de los registros históricos contra modificaciones no autorizadas para mantener validez en auditorías.
+- Validación de Entradas: Sanitización de consultas y filtros en el panel para prevenir inyecciones SQL."
+
+"## Entregable de Fase:
+Diagrama de arquitectura del sistema, matriz de riesgos de ciberseguridad y versión optimizada del NIDS."
+
+"# FASE VI. PRUEBAS DE INTRUSIÓN, VALIDACIÓN Y ENTREGA FINAL"
+
+"## Objetivo:
+Evaluar la efectividad del modelo de IA y la estabilidad del sistema mediante simulaciones controladas de ataques en un entorno de laboratorio."
+
+"## Plan de Pruebas:
+- Evaluación del Modelo IA: Validación mediante matriz de confusión, tasa de verdaderos positivos (TPR) y tasa de falsos positivos (FPR).
+- Simulación de Ataques en Laboratorio: Ejecución controlada de herramientas de auditoría (ej. Nmap para escaneo de puertos, Hping3 o tráfico simulado) para comprobar la detección en tiempo real.
+- Pruebas de Estrés y Rendimiento: Medición de consumo de CPU, memoria RAM y latencia de detección ante ráfagas altas de tráfico.
+- Pruebas Funcionales: Verificación del guardado en base de datos, filtros de búsqueda y generación de reportes."
+
+"## Producto Final:
+Sistema Inteligente de Detección de Intrusiones en Red (NIDS-IA) funcional, modelo entrenado, código fuente documentado, reporte de métricas de evaluación y manuales técnico y de usuario."
+
+"# 6. GLOSARIO TÉCNICO DEL PROYECTO"
+
+"NIDS (Network Intrusion Detection System): Sistema de Detección de Intrusiones en Red encargado de analizar el tráfico para identificar actividades maliciosas o violaciones de políticas de seguridad."
+
+"Sniffer / Captura de Paquetes: Proceso mediante el cual el sistema intercepta y lee los paquetes de datos que viajan a través de una interfaz de red."
+
+"Dataset de Tráfico de Red: Conjunto de datos etiquetados con tráfico normal y distintos tipos de ciberataques utilizado para entrenar y evaluar el modelo de IA (ej. CIC-IDS2017)."
+
+"Extracción de Características (Feature Extraction): Proceso de transformar datos crudos de paquetes de red en variables numéricas relevantes para el modelo de aprendizaje automático."
+
+"Inferencia de IA: Proceso mediante el cual el modelo entrenado evalúa un flujo de red en tiempo real para predecir si es legítimo o una intrusión."
+
+"Falso Positivo: Tráfico de red legítimo que el sistema clasifica erróneamente como una amenaza o ataque."
+
+"Falso Negativo: Tráfico malicioso o ataque real que el sistema no logra detectar y clasifica como normal."
+
+"# 7. RECOMENDACIONES PARA EL DESARROLLO"
+
+"- Comenzar entrenando y validando el modelo de IA con un dataset limpio antes de conectarlo al tráfico en vivo.
+- Probar la captura de paquetes primero en un entorno virtualizado o red controlada de laboratorio.
+- Utilizar control de versiones (Git) desde el inicio del desarrollo y evitar subir contraseñas o credenciales en el repositorio.
+- Ajustar el umbral de confianza del modelo para equilibrar la detección temprana sin saturar al administrador con falsas alarmas.
+- Documentar los algoritmos utilizados (ej. Random Forest, XGBoost, Redes Neuronales) y sus métricas de evaluación."
